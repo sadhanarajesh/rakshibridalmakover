@@ -1,0 +1,62 @@
+# Project memory
+
+## Product intent & audience
+
+- Single-page luxury marketing website for **Rakshi Bridal Makeover**, a bridal makeup business (owner: Venikannan) serving Thanjavur, Kumbakonam, Thiruvarur, Pattukottai (Tamil Nadu, India).
+- Audience: brides-to-be seeking premium bridal makeup services in the region.
+- Goals: showcase real work, experience (since 2016, 400+ brides), genuine testimonials; drive WhatsApp enquiries and booking form submissions.
+- No fabricated reviews, addresses, awards, business claims, or stock faces.
+- User has requested a full technical breakdown of frontend/backend architecture — summary was provided.
+
+## Brand personality & voice
+
+- Luxury bridal beauty brand — premium, artistic, feminine, trustworthy, memorable.
+- Editorial fashion-magazine tone; elegant, refined copy.
+- Authenticity emphasized: real work, real reviews, real experience.
+
+## Visual design & UX direction
+
+- Palette: ivory, champagne-gold, blush-pink, dark espresso.
+- Typography: Cormorant Garamond, Playfair Display, Poppins.
+- Transparent-to-ivory sticky nav; branded loader with RAKSHI wordmark.
+- **Top info bar removed**: the ratings/WhatsApp strip above the nav was taken out per user request; page now starts directly with the regular menu (which still has the Book Appointment button and reviews section).
+- Scroll-reveal animations, gold hover effects, animated statistics.
+- Filterable masonry portfolio with lightbox (All Looks, Traditional Bridal, Reception, Engagement, HD Makeup, Hairstyling); keyboard navigation.
+- Testimonial carousel with all 12 named brides; ratings labelled as customer feedback, not verified overall rating.
+- Floating WhatsApp button, back-to-top, mobile sticky appointment bar; mobile slide-out menu.
+- Fully responsive; lazy-loaded gallery images.
+- **Photo Studio drawer**: owner-facing button (bottom-left) opens panel to replace hero + 9 gallery slots via file upload (JPG/PNG/WebP, max 8 MB); assignments persist and reflect live with cache-busted URLs.
+- All 10 supplied photos mapped 1:1 — "m5 copy" is hero, m1–m9 fill gallery. No image repeated. Service cards and About use real photos; no placeholders.
+- **Mobile overflow hardening**: global overflow protection, flexible sizing so long luxury text and fixed-width elements shrink to viewport.
+- Decorative frame styles in `src/styles/artframes.css`; design tokens in `src/index.css`.
+
+## Decisions, constraints & rationale
+
+- Stack: Vite + React 18 + TypeScript + Tailwind CSS + Lucide icons; `@/` path alias maps to `src/` (see `.bolt/prompt` for global instructions).
+- Hosting: Bolt hosting serving `dist/` build output at the `.bolt.host` link.
+- **Frontend architecture**: `src/App.tsx` renders sections in order (Navbar → Hero → About → Services → Portfolio → Brands → WhyChoose → Testimonials → Locations → Booking → Instagram → Contact → Footer) plus PhotoStudio. `src/data/business.ts` is the single editable content file (name, WhatsApp numbers, prices, 12 testimonials, gallery captions, photo mapping, locations, pre-filled WhatsApp message builder). `src/lib/supabase.ts` holds shared client + `saveBookingEnquiry()`; `src/lib/media.ts` handles uploads (type/size validation, cache-busting). `index.html` has SEO meta, Google Fonts, BeautySalon structured data, favicon.
+- **Backend (Supabase)**:
+  - Table `booking_enquiries`: booking submissions (name, mobile, event type/date, service, location, notes, timestamp); RLS on with **insert-only** policy — public cannot read/alter, owner reads via Supabase dashboard.
+  - Table `site_media`: one row per photo slot (`hero`, `gallery-1`…`gallery-9`) with public URL + file path; currently empty, so built-in photo mapping from `business.ts` is shown.
+  - Storage bucket `site-media`: public, max 8 MB, JPEG/PNG/WebP only, enforced in browser and at storage level.
+  - Connection via `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`), already configured.
+- Centralised business data file for easy editing of prices, numbers, reviews, photos.
+- WhatsApp numbers: 6385243946, 9600637734. Booking form validates, saves to Supabase, generates pre-filled WhatsApp message; no "confirmed" language used.
+- Confirmed service prices: ₹10,000, ₹3,500, ₹15,000 (editable). Other services enquiry-only — no invented prices.
+- Instagram section hidden until handle/URL configured.
+- Google Maps integration pending exact address.
+- Photo Studio has no authentication gate.
+- User earlier wanted conversion elements (ratings, booking) prominent at top, but later asked for the top ratings strip to be removed — current state (no strip) is authoritative.
+- **Publishing workflow**: Bolt live link only updates after explicit Publish → Update; user was previously confused when edits didn't appear. Remind user to Publish → Update after changes.
+- **GitHub**: directed user to Bolt's GitHub integration (authorize app, pick repo, auto-sync) or Download-as-ZIP; re-confirmed in the code-details reply.
+
+## Open questions & assumptions
+
+- Photo Studio access is open; private owner-only authentication not yet implemented.
+- Instagram handle/URL not yet provided.
+- Exact studio addresses not yet provided; Google Maps not yet integrated.
+- Additional services without confirmed pricing remain enquiry-only until set.
+- Mobile overflow fix should be verified on real devices.
+- Whether the user completed Publish → Update and connected GitHub is unconfirmed.
+- Whether the user wants any other placement for the ratings/feedback info after removing the top strip is unconfirmed.
+- Whether the user needs further help acting on the technical breakdown (e.g. actually authorizing GitHub) is unconfirmed.
